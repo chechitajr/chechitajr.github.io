@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Carrusel de Imágenes Moderno</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Carrusel Full Screen Moderno</title>
     <style>
         * {
             margin: 0;
@@ -11,17 +11,29 @@
             box-sizing: border-box;
         }
         
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+        }
+        
         body {
             background: linear-gradient(135deg, #1a1a2e, #16213e);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         
         .carousel-container {
             width: 100vw;
             height: 100vh;
-            position: relative;
+            position: fixed;
+            top: 0;
+            left: 0;
             overflow: hidden;
+            touch-action: pan-y pinch-zoom;
         }
         
         .carousel {
@@ -29,12 +41,14 @@
             width: 500%;
             height: 100%;
             transition: transform 1.5s cubic-bezier(0.65, 0, 0.35, 1);
+            will-change: transform;
         }
         
         .slide {
             width: 20%;
             height: 100%;
             position: relative;
+            flex-shrink: 0;
         }
         
         .slide img {
@@ -43,6 +57,7 @@
             object-fit: cover;
             filter: brightness(0.8);
             transition: filter 0.3s ease;
+            display: block;
         }
         
         .slide:hover img {
@@ -54,12 +69,13 @@
             bottom: 80px;
             left: 50px;
             color: white;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
             max-width: 600px;
+            z-index: 2;
         }
         
         .slide-title {
-            font-size: 3rem;
+            font-size: clamp(2rem, 4vw, 4rem);
             font-weight: 700;
             margin-bottom: 1rem;
             opacity: 0;
@@ -68,7 +84,7 @@
         }
         
         .slide-description {
-            font-size: 1.4rem;
+            font-size: clamp(1rem, 2vw, 1.5rem);
             opacity: 0;
             transform: translateY(30px);
             animation: fadeInUp 0.8s ease 0.8s forwards;
@@ -114,26 +130,26 @@
             background: rgba(255,255,255,0.2);
             border: none;
             color: white;
-            font-size: 2rem;
-            padding: 15px 20px;
+            font-size: clamp(1.5rem, 3vw, 2.5rem);
+            padding: clamp(10px, 2vw, 20px) clamp(15px, 2vw, 25px);
             cursor: pointer;
             transition: all 0.3s ease;
             backdrop-filter: blur(10px);
             z-index: 10;
+            border-radius: 8px;
         }
         
         .nav-btn:hover {
             background: rgba(255,255,255,0.3);
+            transform: translateY(-50%) scale(1.1);
         }
         
         .prev {
-            left: 30px;
-            border-radius: 50% 0 0 50%;
+            left: 20px;
         }
         
         .next {
-            right: 30px;
-            border-radius: 0 50% 50% 0;
+            right: 20px;
         }
         
         .progress-bar {
@@ -146,14 +162,71 @@
             transition: width 0.1s linear;
             z-index: 10;
         }
+
+        /* Mejoras para móviles */
+        @media (max-width: 768px) {
+            .slide-content {
+                bottom: 100px;
+                left: 20px;
+                right: 20px;
+                text-align: center;
+            }
+            
+            .nav-btn {
+                padding: 8px 12px;
+                font-size: 1.2rem;
+            }
+            
+            .prev {
+                left: 10px;
+            }
+            
+            .next {
+                right: 10px;
+            }
+            
+            .controls {
+                bottom: 20px;
+            }
+        }
+
+        /* Para TVs y pantallas muy grandes */
+        @media (min-width: 1920px) {
+            .slide-title {
+                font-size: 5rem;
+            }
+            
+            .slide-description {
+                font-size: 2rem;
+            }
+            
+            .nav-btn {
+                font-size: 3rem;
+                padding: 25px 35px;
+            }
+        }
+
+        /* Eliminar outline en focus para mejor apariencia */
+        .nav-btn:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255,255,255,0.5);
+        }
+
+        /* Prevenir selección de texto */
+        .carousel-container {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
     </style>
 </head>
 <body>
     <div class="carousel-container">
         <div class="progress-bar" id="progressBar"></div>
         
-        <button class="nav-btn prev" onclick="prevSlide()">‹</button>
-        <button class="nav-btn next" onclick="nextSlide()">›</button>
+        <button class="nav-btn prev" onclick="prevSlide()" aria-label="Imagen anterior">‹</button>
+        <button class="nav-btn next" onclick="nextSlide()" aria-label="Imagen siguiente">›</button>
         
         <div class="carousel" id="carousel">
             <!-- Las slides se generan automáticamente con JavaScript -->
@@ -196,6 +269,7 @@
 
         let currentSlide = 0;
         let autoPlayInterval;
+        let isAutoPlaying = true;
         const slideDuration = 5000; // 5 segundos por slide
 
         // Inicializar el carrusel
@@ -206,9 +280,10 @@
             // Crear slides
             slides.forEach((slide, index) => {
                 const slideElement = document.createElement('div');
-                slideElement.className = `slide ${index === 0 ? 'active' : ''}`;
+                slideElement.className = `slide`;
                 slideElement.innerHTML = `
-                    <img src="${slide.image}" alt="${slide.title}" onerror="this.src='https://via.placeholder.com/1920x1080?text=Error+al+cargar+imagen'">
+                    <img src="${slide.image}" alt="${slide.title}" 
+                         onerror="this.src='https://images.unsplash.com/photo-1579546929518-9e396f3cc809?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80'">
                     <div class="slide-content">
                         <h2 class="slide-title">${slide.title}</h2>
                         <p class="slide-description">${slide.description}</p>
@@ -222,10 +297,22 @@
                 const indicator = document.createElement('div');
                 indicator.className = `indicator ${index === 0 ? 'active' : ''}`;
                 indicator.onclick = () => goToSlide(index);
+                indicator.setAttribute('aria-label', `Ir a imagen ${index + 1}`);
                 indicators.appendChild(indicator);
             });
 
             startAutoPlay();
+            
+            // Precargar imágenes para mejor performance
+            preloadImages();
+        }
+
+        // Precargar imágenes
+        function preloadImages() {
+            slides.forEach(slide => {
+                const img = new Image();
+                img.src = slide.image;
+            });
         }
 
         // Navegación
@@ -241,7 +328,6 @@
             currentSlide = index;
             const carousel = document.getElementById('carousel');
             const indicators = document.querySelectorAll('.indicator');
-            const progressBar = document.getElementById('progressBar');
 
             // Mover carrusel
             carousel.style.transform = `translateX(-${currentSlide * 20}%)`;
@@ -252,55 +338,133 @@
             });
 
             // Reiniciar barra de progreso
-            progressBar.style.width = '0%';
+            resetProgressBar();
             resetAutoPlay();
         }
 
         // Auto-play
         function startAutoPlay() {
+            isAutoPlaying = true;
             autoPlayInterval = setInterval(nextSlide, slideDuration);
-            
-            // Animar barra de progreso
+            animateProgressBar();
+        }
+
+        function stopAutoPlay() {
+            isAutoPlaying = false;
+            clearInterval(autoPlayInterval);
+            document.getElementById('progressBar').style.transition = 'none';
+            document.getElementById('progressBar').style.width = '100%';
+        }
+
+        function resetAutoPlay() {
+            if (isAutoPlaying) {
+                stopAutoPlay();
+                startAutoPlay();
+            }
+        }
+
+        // Barra de progreso
+        function animateProgressBar() {
             const progressBar = document.getElementById('progressBar');
             progressBar.style.transition = `width ${slideDuration}ms linear`;
             progressBar.style.width = '100%';
         }
 
-        function resetAutoPlay() {
-            clearInterval(autoPlayInterval);
-            startAutoPlay();
+        function resetProgressBar() {
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = '0%';
         }
 
         // Pausar auto-play al interactuar
-        document.querySelector('.carousel-container').addEventListener('mouseenter', () => {
-            clearInterval(autoPlayInterval);
-            document.getElementById('progressBar').style.width = '100%';
-            document.getElementById('progressBar').style.transition = 'none';
+        document.querySelector('.carousel-container').addEventListener('mouseenter', stopAutoPlay);
+        document.querySelector('.carousel-container').addEventListener('mouseleave', () => {
+            if (isAutoPlaying) startAutoPlay();
         });
 
-        document.querySelector('.carousel-container').addEventListener('mouseleave', () => {
-            startAutoPlay();
+        // Soporte para gestos táctiles
+        let startX = 0;
+        let endX = 0;
+
+        document.querySelector('.carousel-container').addEventListener('touchstart', (e) => {
+            startX = e.touches[0].clientX;
+            stopAutoPlay();
         });
+
+        document.querySelector('.carousel-container').addEventListener('touchend', (e) => {
+            endX = e.changedTouches[0].clientX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const diff = startX - endX;
+            const swipeThreshold = 50;
+
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    nextSlide();
+                } else {
+                    prevSlide();
+                }
+            }
+            
+            if (isAutoPlaying) {
+                setTimeout(() => startAutoPlay(), 3000);
+            }
+        }
 
         // Inicializar cuando cargue la página
-        window.onload = initCarousel;
+        window.addEventListener('load', initCarousel);
+
+        // Prevenir acciones por defecto en gestos
+        document.addEventListener('touchmove', (e) => {
+            if (e.scale !== 1) {
+                e.preventDefault();
+            }
+        }, { passive: false });
 
         // Controles de teclado
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowLeft') prevSlide();
-            if (e.key === 'ArrowRight') nextSlide();
-            if (e.key === ' ') {
+            if (e.key === 'ArrowLeft') {
                 e.preventDefault();
-                // Pausar/reanudar con espacio
-                if (autoPlayInterval) {
-                    clearInterval(autoPlayInterval);
-                    autoPlayInterval = null;
-                    document.getElementById('progressBar').style.width = '100%';
-                } else {
-                    startAutoPlay();
+                prevSlide();
+            }
+            if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                nextSlide();
+            }
+            if (e.key === ' ' || e.key === 'Spacebar') {
+                e.preventDefault();
+                toggleAutoPlay();
+            }
+            if (e.key === 'Escape') {
+                if (document.fullscreenElement) {
+                    document.exitFullscreen();
                 }
             }
         });
+
+        function toggleAutoPlay() {
+            if (isAutoPlaying) {
+                stopAutoPlay();
+            } else {
+                startAutoPlay();
+            }
+        }
+
+        // Full screen support
+        function enterFullscreen() {
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen();
+            } else if (elem.webkitRequestFullscreen) {
+                elem.webkitRequestFullscreen();
+            } else if (elem.msRequestFullscreen) {
+                elem.msRequestFullscreen();
+            }
+        }
+
+        // Auto entrar en full screen al hacer doble click (opcional)
+        document.addEventListener('dblclick', enterFullscreen);
     </script>
 </body>
 </html>
