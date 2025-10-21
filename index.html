@@ -2,469 +2,197 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Carrusel Full Screen Moderno</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Publicidad Herbalife - TV Carrusel Visual</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background: #000;
-        }
-        
+        /* Define la fuente Inter y asegura que la aplicación ocupe toda la pantalla */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
         body {
-            background: linear-gradient(135deg, #1a1a2e, #16213e);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow: hidden; /* Evita barras de desplazamiento en TV */
+            background-color: #000; /* Fondo negro para mejor contraste en TV */
         }
-        
-        .carousel-container {
+        .slide {
+            /* Estilo base: cubre toda la pantalla */
+            position: absolute;
+            top: 0;
+            left: 0;
             width: 100vw;
             height: 100vh;
-            position: fixed;
-            top: 0;
-            left: 0;
-            overflow: hidden;
-            touch-action: pan-y pinch-zoom;
-        }
-        
-        .carousel {
+            opacity: 0;
+            
+            /* Transición cinemática: 1.5s para opacidad y para el zoom sutil de la imagen de fondo */
+            transition: opacity 1.5s ease-in-out, transform 1.5s ease-in-out; 
+            transform: scale(1.05); /* Ligeramente más grande inicialmente para el efecto 'zoom-in' */
+
+            /* Usamos flex para posicionar el contenido abajo y a la izquierda */
             display: flex;
-            width: 500%;
-            height: 100%;
-            transition: transform 1.5s cubic-bezier(0.65, 0, 0.35, 1);
-            will-change: transform;
+            align-items: flex-end; 
+            justify-content: flex-end; 
+            flex-direction: column;
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 0; /* Padding responsive */
         }
-        
-        .slide {
-            width: 20%;
-            height: 100%;
-            position: relative;
-            flex-shrink: 0;
+        .slide.active {
+            opacity: 1;
+            z-index: 10;
+            transform: scale(1); /* Vuelve a la escala normal */
         }
-        
-        .slide img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            filter: brightness(0.8);
-            transition: filter 0.3s ease;
-            display: block;
+
+        /* Contenedor del contenido de texto que se anima al aparecer */
+        .slide-content-wrapper {
+            /* Transición de entrada rápida y evidente para el texto */
+            transition: opacity 1s ease-out, transform 1s ease-out; 
+            transform: translateY(200px); /* Comienza más abajo */
+            opacity: 0;
+            max-width: 90%;
+            margin-bottom: 0.5rem; /* AJUSTE: Más pegado al fondo */
+            margin-left: 0; 
+            align-self: flex-start; /* Asegura la alineación inferior izquierda */
         }
-        
-        .slide:hover img {
-            filter: brightness(1);
+        .slide.active .slide-content-wrapper {
+            transform: translateY(0); /* Desliza hacia su posición final */
+            opacity: 1;
         }
-        
+
         .slide-content {
-            position: absolute;
-            bottom: 80px;
-            left: 50px;
-            color: white;
-            text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
-            max-width: 600px;
-            z-index: 2;
+            /* Fondo semitransparente oscuro con menos desenfoque */
+            background: rgba(0, 0, 0, 0.6); 
+            padding: 1rem 1.5rem; /* AJUSTE: Reducción del padding */
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5); 
+            backdrop-filter: blur(5px); 
+            text-align: left; 
+            width: 100%;
         }
         
-        .slide-title {
-            font-size: clamp(2rem, 4vw, 4rem);
-            font-weight: 700;
-            margin-bottom: 1rem;
-            opacity: 0;
-            transform: translateY(30px);
-            animation: fadeInUp 0.8s ease 0.5s forwards;
+        /* Tipografía responsiva, más pequeña para priorizar la imagen */
+        .slide-content h1 {
+            font-size: 1.5rem; /* AJUSTE: Más pequeño (antes 2rem) */
+            line-height: 1.1;
+            margin-bottom: 0.3rem; /* Espaciado ajustado */
         }
-        
-        .slide-description {
-            font-size: clamp(1rem, 2vw, 1.5rem);
-            opacity: 0;
-            transform: translateY(30px);
-            animation: fadeInUp 0.8s ease 0.8s forwards;
-        }
-        
-        @keyframes fadeInUp {
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        
-        .controls {
-            position: absolute;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 15px;
-            z-index: 10;
-        }
-        
-        .indicator {
-            width: 16px;
-            height: 16px;
-            background: rgba(255,255,255,0.4);
-            border-radius: 50%;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border: 2px solid transparent;
-        }
-        
-        .indicator.active {
-            background: #fff;
-            transform: scale(1.2);
-            box-shadow: 0 0 15px rgba(255,255,255,0.6);
-        }
-        
-        .nav-btn {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            background: rgba(255,255,255,0.2);
-            border: none;
-            color: white;
-            font-size: clamp(1.5rem, 3vw, 2.5rem);
-            padding: clamp(10px, 2vw, 20px) clamp(15px, 2vw, 25px);
-            cursor: pointer;
-            transition: all 0.3s ease;
-            backdrop-filter: blur(10px);
-            z-index: 10;
-            border-radius: 8px;
-        }
-        
-        .nav-btn:hover {
-            background: rgba(255,255,255,0.3);
-            transform: translateY(-50%) scale(1.1);
-        }
-        
-        .prev {
-            left: 20px;
-        }
-        
-        .next {
-            right: 20px;
-        }
-        
-        .progress-bar {
-            position: absolute;
-            top: 0;
-            left: 0;
-            height: 4px;
-            background: linear-gradient(90deg, #ff6b6b, #4ecdc4);
-            width: 0%;
-            transition: width 0.1s linear;
-            z-index: 10;
+        .slide-content p {
+            font-size: 0.875rem; /* AJUSTE: Tamaño 'sm' de Tailwind (antes 1rem) */
         }
 
-        /* Mejoras para móviles */
-        @media (max-width: 768px) {
-            .slide-content {
-                bottom: 100px;
-                left: 20px;
-                right: 20px;
-                text-align: center;
-            }
-            
-            .nav-btn {
-                padding: 8px 12px;
-                font-size: 1.2rem;
-            }
-            
-            .prev {
-                left: 10px;
-            }
-            
-            .next {
-                right: 10px;
-            }
-            
-            .controls {
-                bottom: 20px;
-            }
+        /* Estilo específico para el texto CTA */
+        .cta-text {
+             background-color: #008080; 
+             color: white;
+             font-weight: 700;
+             padding: 0.5rem 1rem; /* AJUSTE: Más pequeño */
+             border-radius: 0.5rem;
+             display: inline-block;
+             margin-top: 0.5rem; /* AJUSTE: Más pequeño */
+             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+             font-size: 1rem; /* AJUSTE: Más pequeño (antes 1.25rem) */
         }
 
-        /* Para TVs y pantallas muy grandes */
-        @media (min-width: 1920px) {
-            .slide-title {
-                font-size: 5rem;
+        /* Media Queries para responsividad en pantallas grandes (como TV) */
+        @media (min-width: 768px) {
+            .slide-content-wrapper {
+                 margin-bottom: 1rem; /* AJUSTE: Más pegado al fondo (antes 2rem) */
+                 margin-left: 4rem;
+                 max-width: 50%; 
             }
-            
-            .slide-description {
-                font-size: 2rem;
+            .slide-content h1 {
+                font-size: 2.25rem; /* AJUSTE: Más pequeño (antes 3rem) */
             }
-            
-            .nav-btn {
-                font-size: 3rem;
-                padding: 25px 35px;
+            .slide-content p {
+                font-size: 1.125rem; /* AJUSTE: Más pequeño (antes 1.5rem) */
             }
         }
-
-        /* Eliminar outline en focus para mejor apariencia */
-        .nav-btn:focus {
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(255,255,255,0.5);
-        }
-
-        /* Prevenir selección de texto */
-        .carousel-container {
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            -ms-user-select: none;
-            user-select: none;
-        }
+        
     </style>
 </head>
 <body>
-    <div class="carousel-container">
-        <div class="progress-bar" id="progressBar"></div>
-        
-        <button class="nav-btn prev" onclick="prevSlide()" aria-label="Imagen anterior">‹</button>
-        <button class="nav-btn next" onclick="nextSlide()" aria-label="Imagen siguiente">›</button>
-        
-        <div class="carousel" id="carousel">
-            <!-- Las slides se generan automáticamente con JavaScript -->
+
+    <!-- Contenedor principal del Carrusel -->
+    <div id="carousel-container" class="relative w-screen h-screen">
+
+        <!-- Slide 1: Fórmula 1 Batido -->
+        <div class="slide active" data-index="0" style="background-image: url('https://www.herbalife.com/dmassets/global-reusable-assets/images/product-in-situation/ps-chocolate-shake-poured-into-glasses.jpg:desktop-w939h820-114?fmt=webp-alpha');">
+            <div class="slide-content-wrapper">
+                <div class="slide-content text-left">
+                    <h1 class="font-black mb-2 text-green-400">Fórmula 1</h1>
+                    <p class="font-light">Nutrición Completa. Sabor Delicioso.</p>
+                    <p class="mt-2 text-yellow-300">Control de Peso y Energía.</p>
+                </div>
+            </div>
         </div>
-        
-        <div class="controls" id="indicators">
-            <!-- Los indicadores se generan automáticamente -->
+
+        <!-- Slide 2: Bienestar y Conexión -->
+        <div class="slide" data-index="1" style="background-image: url('https://www.herbalife.com/dmassets/global-reusable-assets/images/li-friends-chatting-outdoors-2615.jpg?fmt=webp-alpha');">
+            <div class="slide-content-wrapper">
+                <div class="slide-content text-left">
+                    <h1 class="font-black mb-2 text-orange-400">Bienestar y Conexión</h1>
+                    <p class="font-light">Vive la vida al máximo. Siente tu mejor versión.</p>
+                </div>
+            </div>
         </div>
+
+        <!-- Slide 3: Vida Activa y Deporte -->
+        <div class="slide" data-index="2" style="background-image: url('https://www.herbalife.com/dmassets/global-reusable-assets/images/sponsored-athletes/sa-her-campaign-global_4200x2800A.png?fmt=webp-alpha');">
+            <div class="slide-content-wrapper">
+                <div class="slide-content text-left">
+                    <h1 class="font-black mb-2 text-purple-400">Herbalife24</h1>
+                    <p class="font-light">Fuerza y Recuperación para Atletas.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Llamada a la Acción (CTA) -->
+        <div class="slide" data-index="3" style="background-image: url('https://www.herbalife.com/dmassets/global-reusable-assets/images/li-woman-pouring-shake-0184.jpg:desktop-w939h820-114?fmt=webp-alpha');">
+            <div class="slide-content-wrapper">
+                <div class="slide-content text-left">
+                    <h1 class="font-black mb-2 text-green-400">¡Tu Momento es Ahora!</h1>
+                    <p class="font-light">Contacta a tu Asesor de Bienestar.</p>
+                    <p class="cta-text">Llama o Envía un Mensaje: (555) 123-4567</p>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <script>
-        // Array de imágenes con URLs HTTPS y contenido
-        const slides = [
-            {
-                image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
-                title: "Montañas Majestuosas",
-                description: "Descubre la belleza de la naturaleza en su estado más puro"
-            },
-            {
-                image: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
-                title: "Playas Paradisíacas",
-                description: "Arena blanca y aguas cristalinas te esperan"
-            },
-            {
-                image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2071&q=80",
-                title: "Bosques Encantados",
-                description: "Sumérgete en la magia de los bosques milenarios"
-            },
-            {
-                image: "https://images.unsplash.com/photo-1464822759844-4c0a1e8d5d7a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
-                title: "Auroras Mágicas",
-                description: "El espectáculo de luces más impresionante de la naturaleza"
-            },
-            {
-                image: "https://images.unsplash.com/photo-1475924156734-496f6cac6ec1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
-                title: "Atardeceres Únicos",
-                description: "Cada ocaso es una obra de arte diferente"
-            }
-        ];
+        // **********************************************
+        // 1. LÓGICA DEL CARRUSEL
+        // **********************************************
 
+        const slides = document.querySelectorAll('.slide');
         let currentSlide = 0;
-        let autoPlayInterval;
-        let isAutoPlaying = true;
-        const slideDuration = 5000; // 5 segundos por slide
+        const totalSlides = slides.length;
+        const intervalTime = 7000; // 7 segundos
 
-        // Inicializar el carrusel
-        function initCarousel() {
-            const carousel = document.getElementById('carousel');
-            const indicators = document.getElementById('indicators');
-
-            // Crear slides
-            slides.forEach((slide, index) => {
-                const slideElement = document.createElement('div');
-                slideElement.className = `slide`;
-                slideElement.innerHTML = `
-                    <img src="${slide.image}" alt="${slide.title}" 
-                         onerror="this.src='https://images.unsplash.com/photo-1579546929518-9e396f3cc809?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80'">
-                    <div class="slide-content">
-                        <h2 class="slide-title">${slide.title}</h2>
-                        <p class="slide-description">${slide.description}</p>
-                    </div>
-                `;
-                carousel.appendChild(slideElement);
-            });
-
-            // Crear indicadores
-            slides.forEach((_, index) => {
-                const indicator = document.createElement('div');
-                indicator.className = `indicator ${index === 0 ? 'active' : ''}`;
-                indicator.onclick = () => goToSlide(index);
-                indicator.setAttribute('aria-label', `Ir a imagen ${index + 1}`);
-                indicators.appendChild(indicator);
-            });
-
-            startAutoPlay();
-            
-            // Precargar imágenes para mejor performance
-            preloadImages();
-        }
-
-        // Precargar imágenes
-        function preloadImages() {
+        // Función para mostrar la diapositiva actual
+        function showSlide(index) {
             slides.forEach(slide => {
-                const img = new Image();
-                img.src = slide.image;
+                slide.classList.remove('active');
             });
+
+            slides[index].classList.add('active');
         }
 
-        // Navegación
+        // Función para avanzar a la siguiente diapositiva
         function nextSlide() {
-            goToSlide((currentSlide + 1) % slides.length);
+            currentSlide = (currentSlide + 1) % totalSlides;
+            showSlide(currentSlide);
         }
 
-        function prevSlide() {
-            goToSlide((currentSlide - 1 + slides.length) % slides.length);
-        }
-
-        function goToSlide(index) {
-            currentSlide = index;
-            const carousel = document.getElementById('carousel');
-            const indicators = document.querySelectorAll('.indicator');
-
-            // Mover carrusel
-            carousel.style.transform = `translateX(-${currentSlide * 20}%)`;
-
-            // Actualizar indicadores
-            indicators.forEach((indicator, i) => {
-                indicator.classList.toggle('active', i === currentSlide);
-            });
-
-            // Reiniciar barra de progreso
-            resetProgressBar();
-            resetAutoPlay();
-        }
-
-        // Auto-play
-        function startAutoPlay() {
-            isAutoPlaying = true;
-            autoPlayInterval = setInterval(nextSlide, slideDuration);
-            animateProgressBar();
-        }
-
-        function stopAutoPlay() {
-            isAutoPlaying = false;
-            clearInterval(autoPlayInterval);
-            document.getElementById('progressBar').style.transition = 'none';
-            document.getElementById('progressBar').style.width = '100%';
-        }
-
-        function resetAutoPlay() {
-            if (isAutoPlaying) {
-                stopAutoPlay();
-                startAutoPlay();
-            }
-        }
-
-        // Barra de progreso
-        function animateProgressBar() {
-            const progressBar = document.getElementById('progressBar');
-            progressBar.style.transition = `width ${slideDuration}ms linear`;
-            progressBar.style.width = '100%';
-        }
-
-        function resetProgressBar() {
-            const progressBar = document.getElementById('progressBar');
-            progressBar.style.width = '0%';
-        }
-
-        // Pausar auto-play al interactuar
-        document.querySelector('.carousel-container').addEventListener('mouseenter', stopAutoPlay);
-        document.querySelector('.carousel-container').addEventListener('mouseleave', () => {
-            if (isAutoPlaying) startAutoPlay();
-        });
-
-        // Soporte para gestos táctiles
-        let startX = 0;
-        let endX = 0;
-
-        document.querySelector('.carousel-container').addEventListener('touchstart', (e) => {
-            startX = e.touches[0].clientX;
-            stopAutoPlay();
-        });
-
-        document.querySelector('.carousel-container').addEventListener('touchend', (e) => {
-            endX = e.changedTouches[0].clientX;
-            handleSwipe();
-        });
-
-        function handleSwipe() {
-            const diff = startX - endX;
-            const swipeThreshold = 50;
-
-            if (Math.abs(diff) > swipeThreshold) {
-                if (diff > 0) {
-                    nextSlide();
-                } else {
-                    prevSlide();
-                }
-            }
-            
-            if (isAutoPlaying) {
-                setTimeout(() => startAutoPlay(), 3000);
-            }
-        }
-
-        // Inicializar cuando cargue la página
-        window.addEventListener('load', initCarousel);
-
-        // Prevenir acciones por defecto en gestos
-        document.addEventListener('touchmove', (e) => {
-            if (e.scale !== 1) {
-                e.preventDefault();
-            }
-        }, { passive: false });
-
-        // Controles de teclado
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowLeft') {
-                e.preventDefault();
-                prevSlide();
-            }
-            if (e.key === 'ArrowRight') {
-                e.preventDefault();
-                nextSlide();
-            }
-            if (e.key === ' ' || e.key === 'Spacebar') {
-                e.preventDefault();
-                toggleAutoPlay();
-            }
-            if (e.key === 'Escape') {
-                if (document.fullscreenElement) {
-                    document.exitFullscreen();
-                }
-            }
-        });
-
-        function toggleAutoPlay() {
-            if (isAutoPlaying) {
-                stopAutoPlay();
-            } else {
-                startAutoPlay();
-            }
-        }
-
-        // Full screen support
-        function enterFullscreen() {
-            const elem = document.documentElement;
-            if (elem.requestFullscreen) {
-                elem.requestFullscreen();
-            } else if (elem.webkitRequestFullscreen) {
-                elem.webkitRequestFullscreen();
-            } else if (elem.msRequestFullscreen) {
-                elem.msRequestFullscreen();
-            }
-        }
-
-        // Auto entrar en full screen al hacer doble click (opcional)
-        document.addEventListener('dblclick', enterFullscreen);
+        // Inicializa el carrusel y lo hace automático
+        window.onload = function() {
+            showSlide(currentSlide);
+            // Inicia el ciclo automático de cambio de slides
+            setInterval(nextSlide, intervalTime);
+        };
+        
     </script>
+
 </body>
 </html>
